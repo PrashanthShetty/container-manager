@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { Box, Card, CardContent, Grid, Stack, Typography, Alert, Skeleton } from "@mui/material";
+import { Box, Card, CardContent, Grid, Stack, Typography, Alert, Skeleton, Button } from "@mui/material";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
 import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import StopCircleOutlinedIcon from "@mui/icons-material/StopCircleOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import StopIcon from "@mui/icons-material/Stop";
 import { api } from "../api/client";
 import type { ContainerInfo, ImageInfo } from "../types";
 import { tokens } from "../theme";
 import StateChip from "../components/StateChip";
+import { useRuntime } from "../context/RuntimeContext";
 
 function StatCard({
   icon,
@@ -54,6 +57,7 @@ export default function Overview() {
   const [containers, setContainers] = useState<ContainerInfo[] | null>(null);
   const [images, setImages] = useState<ImageInfo[] | null>(null);
   const [error, setError] = useState("");
+  const { status, busy, start, stop } = useRuntime();
 
   useEffect(() => {
     Promise.all([api.listContainers(true), api.listImages()])
@@ -62,16 +66,45 @@ export default function Overview() {
         setImages(i);
       })
       .catch((e) => setError(e.message));
-  }, []);
+  }, [status]);
 
   const running = containers?.filter((c) => c.state.toLowerCase() === "running").length ?? 0;
   const stopped = (containers?.length ?? 0) - running;
 
   return (
     <Box>
+      {status === "offline" && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          action={
+            <Button color="inherit" size="small" startIcon={<PlayArrowIcon fontSize="small" />} disabled={busy} onClick={start}>
+              {busy ? "Starting\u2026" : "Start service"}
+            </Button>
+          }
+        >
+          The container runtime isn't running, so containers and images can't be managed right now.
+        </Alert>
+      )}
+
+      {status === "online" && (
+        <Alert
+          severity="success"
+          variant="outlined"
+          sx={{ mb: 3 }}
+          action={
+            <Button color="inherit" size="small" startIcon={<StopIcon fontSize="small" />} disabled={busy} onClick={stop}>
+              {busy ? "Stopping\u2026" : "Stop service"}
+            </Button>
+          }
+        >
+          The container runtime is up and reachable.
+        </Alert>
+      )}
+
       {error && (
         <Alert severity="warning" sx={{ mb: 3 }}>
-          Couldn't reach the backend ({error}). Make sure the Go server and the `container` runtime are running.
+          Couldn't reach the backend ({error}). Make sure the Go server is running.
         </Alert>
       )}
 

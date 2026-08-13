@@ -1,14 +1,16 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   AppBar,
   Box,
+  Button,
   Chip,
   Drawer,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Snackbar,
   Toolbar,
   Typography,
   Stack,
@@ -18,8 +20,10 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
 import TravelExploreOutlinedIcon from "@mui/icons-material/TravelExploreOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
-import { api } from "../api/client";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import StopIcon from "@mui/icons-material/Stop";
 import { tokens } from "../theme";
+import { useRuntime } from "../context/RuntimeContext";
 
 const DRAWER_WIDTH = 232;
 
@@ -39,22 +43,7 @@ const PAGE_TITLES: Record<string, string> = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const [runtimeUp, setRuntimeUp] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const check = () =>
-      api
-        .systemStatus()
-        .then(() => !cancelled && setRuntimeUp(true))
-        .catch(() => !cancelled && setRuntimeUp(false));
-    check();
-    const interval = setInterval(check, 15000);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, []);
+  const { status, busy, error, start, stop, clearError } = useRuntime();
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
@@ -116,40 +105,68 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Typography variant="h6" sx={{ fontSize: "1.05rem" }}>
               {PAGE_TITLES[location.pathname] ?? "Dock"}
             </Typography>
-            <Chip
-              size="small"
-              label={
-                runtimeUp === null
-                  ? "checking runtime\u2026"
-                  : runtimeUp
-                    ? "runtime online"
-                    : "runtime offline"
-              }
-              sx={{
-                fontFamily: '"JetBrains Mono", monospace',
-                bgcolor:
-                  runtimeUp === null
-                    ? "rgba(139,147,161,0.15)"
-                    : runtimeUp
-                      ? "rgba(61,220,132,0.12)"
-                      : "rgba(255,92,92,0.12)",
-                color:
-                  runtimeUp === null
-                    ? tokens.color.fog
-                    : runtimeUp
-                      ? tokens.color.running
-                      : tokens.color.error,
-                border: `1px solid ${
-                  runtimeUp === null ? tokens.color.steel : runtimeUp ? tokens.color.running : tokens.color.error
-                }33`,
-              }}
-            />
+            <Stack direction="row" spacing={1.25} alignItems="center">
+              <Chip
+                size="small"
+                label={
+                  status === "checking"
+                    ? "checking runtime\u2026"
+                    : status === "online"
+                      ? "runtime online"
+                      : "runtime offline"
+                }
+                sx={{
+                  fontFamily: '"JetBrains Mono", monospace',
+                  bgcolor:
+                    status === "checking"
+                      ? "rgba(139,147,161,0.15)"
+                      : status === "online"
+                        ? "rgba(61,220,132,0.12)"
+                        : "rgba(255,92,92,0.12)",
+                  color:
+                    status === "checking"
+                      ? tokens.color.fog
+                      : status === "online"
+                        ? tokens.color.running
+                        : tokens.color.error,
+                  border: `1px solid ${
+                    status === "checking" ? tokens.color.steel : status === "online" ? tokens.color.running : tokens.color.error
+                  }33`,
+                }}
+              />
+              {status === "offline" && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="success"
+                  startIcon={<PlayArrowIcon fontSize="small" />}
+                  disabled={busy}
+                  onClick={start}
+                >
+                  {busy ? "Starting\u2026" : "Start service"}
+                </Button>
+              )}
+              {status === "online" && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="error"
+                  startIcon={<StopIcon fontSize="small" />}
+                  disabled={busy}
+                  onClick={stop}
+                >
+                  {busy ? "Stopping\u2026" : "Stop service"}
+                </Button>
+              )}
+            </Stack>
           </Toolbar>
         </AppBar>
         <Box component="main" sx={{ flexGrow: 1, p: 3.5 }}>
           {children}
         </Box>
       </Box>
+
+      <Snackbar open={!!error} autoHideDuration={5000} onClose={clearError} message={error} />
     </Box>
   );
 }

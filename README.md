@@ -59,14 +59,16 @@ VITE_API_URL=http://localhost:9090
 ### 3. Open the dashboard
 
 Visit `http://localhost:5173`. The top bar shows whether the `container`
-runtime is reachable; if it says "runtime offline", run `container system start`
-in a terminal first.
+runtime is reachable, with a **Start service** / **Stop service** button
+right next to the status chip — no need to switch to a terminal. The same
+control appears as a banner at the top of the Overview page. Runtime status
+is polled every 15 seconds.
 
 ## Features
 
 | Page | What it does |
 |---|---|
-| **Overview** | Live counts of total/running/stopped containers and installed images, plus a recent-containers list. |
+| **Overview** | Live counts of total/running/stopped containers and installed images, plus a recent-containers list. Shows a banner with a **Start service** button whenever the `container` runtime is offline, and a **Stop service** button whenever it's running. |
 | **Containers** | Lists every container (`container list --all`). Start, stop, view logs, or remove any of them, and run a brand-new container from an image with custom name/ports/CPU/memory. |
 | **Images** | Lists every locally installed image (`container image list`). Install (pull) new images by reference, or remove ones you no longer need. |
 | **Discover** | "Top containers" shows popular official images (nginx, redis, postgres, etc.) ranked by live Docker Hub pull counts. "Search repo" queries Docker Hub directly. Either tab lets you install an image in one click. |
@@ -81,6 +83,7 @@ non-2xx status.
 | `GET /api/health` | Backend liveness check. |
 | `GET /api/system/status` | Runs `container system status`. |
 | `POST /api/system/start` | Runs `container system start`. |
+| `POST /api/system/stop` | Runs `container system stop`. Stops the whole runtime, so every running container stops with it. |
 | `GET /api/containers?all=true` | Runs `container list [--all]`. |
 | `POST /api/containers/run` | Runs `container run` — body: `{image, name?, ports?, env?, volumes?, cpus?, memory?, command?}`. |
 | `POST /api/containers/{id}/start` | `container start {id}` |

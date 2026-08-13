@@ -47,6 +47,15 @@ func handleSystemStart(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"output": out})
 }
 
+func handleSystemStop(w http.ResponseWriter, r *http.Request) {
+	out, err := cli.StopRuntime()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"output": out})
+}
+
 // ---------- Containers ----------
 
 func handleListContainers(w http.ResponseWriter, r *http.Request) {

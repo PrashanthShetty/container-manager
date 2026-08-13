@@ -15,6 +15,7 @@ func NewRouter() http.Handler {
 	mux.HandleFunc("GET /api/health", handleHealth)
 	mux.HandleFunc("GET /api/system/status", handleSystemStatus)
 	mux.HandleFunc("POST /api/system/start", handleSystemStart)
+	mux.HandleFunc("POST /api/system/stop", handleSystemStop)
 
 	mux.HandleFunc("GET /api/containers", handleListContainers)
 	mux.HandleFunc("POST /api/containers/run", handleRunContainer)

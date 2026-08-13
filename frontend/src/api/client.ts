@@ -28,6 +28,7 @@ export const api = {
   // System
   systemStatus: () => request<{ status: string }>("/api/system/status"),
   systemStart: () => request<{ output: string }>("/api/system/start", { method: "POST" }),
+  systemStop: () => request<{ output: string }>("/api/system/stop", { method: "POST" }),
 
   // Containers
   listContainers: (all = true) =>

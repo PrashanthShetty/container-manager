@@ -67,6 +67,12 @@ func StartRuntime() (string, error) {
 	return run(60*time.Second, "system", "start")
 }
 
+// StopRuntime stops the background `container` runtime (container system stop).
+// This terminates container-apiserver; all running containers stop with it.
+func StopRuntime() (string, error) {
+	return run(30*time.Second, "system", "stop")
+}
+
 // ---------- Containers ----------
 
 // rawContainer mirrors the JSON Apple's CLI emits for `container list --format json`.
